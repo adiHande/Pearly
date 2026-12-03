@@ -148,7 +148,7 @@ No packages, frameworks, or build steps are required.
 Pearly/
 │
 ├── index.html
-├── style4.css
+├── style.css
 ├── script.js
 │
 ├── assets/
