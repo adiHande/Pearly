@@ -1013,10 +1013,13 @@ function createBoard(){
         ]);
 
 
-    board.style.setProperty(
-        "--columns",
-        settings.columns
-    );
+    // CSS adapts the board without recreating or shuffling cards on rotation.
+    board.dataset.difficulty = currentDifficulty;
+    board.style.setProperty("--columns", settings.columns);
+    board.style.setProperty("--rows", Math.ceil(cards.length / settings.columns));
+    const portraitColumns = { easy: 4, medium: 4, hard: 4, expert: 5 }[currentDifficulty];
+    board.style.setProperty("--portrait-columns", portraitColumns);
+    board.style.setProperty("--portrait-rows", Math.ceil(cards.length / portraitColumns));
 
 
     board.style.setProperty(
