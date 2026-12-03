@@ -1014,29 +1014,68 @@ dialog h2 {
 }
 
 
-/* Mobile */
-
-@media (max-width: 800px) {
-
-    #game-board {
-        gap: 8px;
-    }
-
-    .card {
-        max-width:
-            80px;
-    }
-
-    .score-row {
-        grid-template-columns:
-            1fr 1fr;
-    }
-
-    .home-toggles,
-    .game-controls,
-    .dialog-buttons {
-        flex-wrap:
-            wrap;
-    }
-
+/* Responsive layout: keep original desktop card sizes as upper bounds. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body, .screen { min-height: 100vh; min-height: 100dvh; }
+#home-screen, #game-screen, #end-screen {
+    padding: max(30px, env(safe-area-inset-top)) max(30px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(30px, env(safe-area-inset-left));
 }
+.home-panel, .end-panel, .game-container, .game-top { max-width: 100%; min-width: 0; }
+.home-options label { gap: 12px; }
+.home-options select { min-width: 0; width: min(180px, 100%); font-size: 16px; }
+.home-buttons, .home-toggles, .game-info, .game-controls { flex-wrap: wrap; }
+button, select, .card, .toggle-switch { touch-action: manipulation; }
+.toggle-switch { flex-shrink: 0; }
+#game-board {
+    --active-columns: var(--columns, 4);
+    --active-rows: var(--rows, 3);
+    --board-gap: 12px;
+    --width-limit: calc((100% - (var(--active-columns) - 1) * var(--board-gap)) / var(--active-columns));
+    display: grid;
+    grid-template-columns: repeat(var(--active-columns), minmax(0, 1fr));
+    gap: var(--board-gap);
+    width: min(100%, calc(var(--active-columns) * var(--card-width, 105px) + (var(--active-columns) - 1) * var(--board-gap)));
+    margin-inline: auto;
+}
+.card { width: 100%; min-width: 0; aspect-ratio: 5 / 6; }
+.card-inner { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+.card-front, .card-back { -webkit-backface-visibility: hidden; backface-visibility: hidden; inset: 0; }
+.card img { user-select: none; -webkit-user-drag: none; pointer-events: none; }
+dialog { max-width: calc(100% - 24px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: auto; }
+@media (max-width: 800px) {
+    #game-board { --board-gap: 8px; }
+    .score-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px), (max-height: 600px) and (orientation: landscape) {
+    #home-screen, #game-screen, #end-screen {
+        padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+    .home-panel, .end-panel { padding: clamp(14px, 4vw, 24px); }
+    .home-options label { padding: 8px; }
+    .home-options select { width: min(180px, 60%); }
+    .home-buttons button { flex: 1 1 110px; min-height: 44px; padding-inline: 10px; }
+    .game-top { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; width: 100%; margin: 0 auto 12px; }
+    .level-title { margin: 0; padding: 6px 12px; font-size: 16px; }
+    #menu-btn { margin: 0; padding: 8px 14px; min-height: 40px; }
+    .game-info { flex-basis: 100%; gap: 8px; }
+    .stat-pill { min-width: 0; padding: 7px 12px; font-size: 14px; }
+    #game-board {
+        --board-gap: 6px;
+        /* Fit the height when possible; never shrink below 44px just to avoid scrolling. */
+        --height-limit: calc((100vh - 166px - (var(--active-rows) - 1) * var(--board-gap)) / var(--active-rows) / 1.2);
+        --height-limit: calc((100dvh - 166px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--active-rows) - 1) * var(--board-gap)) / var(--active-rows) / 1.2);
+        --fit-card: min(var(--card-width), max(44px, var(--height-limit)));
+        width: min(100%, calc(var(--active-columns) * var(--fit-card) + (var(--active-columns) - 1) * var(--board-gap)));
+    }
+    .card-front, .card-back { border-radius: 8px; }
+    .game-controls { margin-top: 12px; gap: 6px; }
+    .game-controls button { min-height: 40px; padding: 7px 10px; font-size: 14px; }
+    dialog { padding: 18px 14px; }
+    .dialog-buttons button { min-height: 44px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+    #game-board { --active-columns: var(--portrait-columns, 4); --active-rows: var(--portrait-rows, 3); }
+}
+@media (hover: none) { .card-front:hover { background: #c8dfa9; } }
+@media (prefers-reduced-motion: reduce) { .card-inner { transition-duration: 0.01ms; } }
+
